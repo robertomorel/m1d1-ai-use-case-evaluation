@@ -41,3 +41,12 @@ def test_negated_or_semantic_messages_fall_through(msg):
 def test_rule_answer_text_comes_from_knowledge_base():
     r = match_rule("support hours")
     assert "Monday to Friday" in r.text
+
+
+@pytest.mark.parametrize(
+    "msg, intent",
+    [("refund policy", "refund"), ("return policy", "refund"), ("exchange policy", "exchange"),
+     ("delivery times", "delivery"), ("payment methods", "payment"), ("support hours", "other")],
+)
+def test_rule_answers_carry_an_intent(msg, intent):
+    assert match_rule(msg).intent == intent

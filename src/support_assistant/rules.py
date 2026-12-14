@@ -17,6 +17,15 @@ RULES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bpayment (methods|options)\b|\bhow can i pay\b"), "payment-methods"),
 ]
 
+RULE_INTENT: dict[str, str] = {
+    "support-hours": "other",
+    "return-policy": "refund",
+    "exchange-policy": "exchange",
+    "refund-policy": "refund",
+    "delivery-times": "delivery",
+    "payment-methods": "payment",
+}
+
 _NEGATIONS = {"not", "no", "don't", "dont", "never", "isn't", "isnt", "without"}
 _NEGATION_WINDOW = 3
 _FILLERS = {"the", "a", "an", "your", "my", "this", "that", "about", "for", "on"}
@@ -41,7 +50,7 @@ def match_rule(text: str) -> Response | None:
     return Response(
         text=load_sections()[source],
         layer="rules",
-        intent=None,
+        intent=RULE_INTENT[source],
         sources=[source],
         escalated=False,
         confidence=1.0,
