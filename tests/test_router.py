@@ -106,3 +106,26 @@ def test_every_decision_is_logged_with_pii_masked(make, tmp_path):
     assert lines[0]["tokens_in"] == 500 and lines[0]["tokens_out"] == 60
     assert lines[1]["layer"] == "rules" and lines[1]["tokens_in"] == 0
     assert {"ts", "layer", "intent", "confidence", "sources", "escalated"} <= set(lines[0])
+
+
+@pytest.mark.parametrize(
+    "msg",
+    [
+        "my order number is 48213, where is it",
+        "where is my order? it's #48213",
+        "Where is my package? tracking 48213",
+        "my tracking code BR123456789 says nothing",
+    ],
+)
+def test_order_lookup_variants_escalate_without_llm(make, msg):
+    router, llm = make()
+    r = router.handle(msg)
+    assert r.layer == "human" and r.escalated is True
+    assert "look up your order" in r.text.lower()
+    assert llm.calls == []
+
+
+def test_a_year_is_not_mistaken_for_an_order_number(make):
+    router, llm = make()
+    r = router.handle("I ordered in December 2026 and the tracking shows delivered but nothing arrived")
+    assert r.layer == "llm"

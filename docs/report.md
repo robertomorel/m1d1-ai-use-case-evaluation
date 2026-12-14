@@ -111,7 +111,7 @@ No column wins every row. Rules win on cost and explainability, and the LLM wins
 
 **Criterion 3: Required complexity.** Autonomous agents are not justified. The scenario needs no multi-step planning, no continuous decision-making and no complex autonomous execution. **An agent architecture would be overengineering.** The prototype makes one bounded LLM call per request and uses no tools.
 
-**Criterion 4: Data volume.** 25,000 tickets per month is enough data for ML. However, an **LLM adds value right away, without first building a large labeled dataset.** The prototype's classifier was trained on only 252 hand-written examples and still reached 85% intent accuracy on new phrasings. The real ticket history would improve it a lot.
+**Criterion 4: Data volume.** 25,000 tickets per month is enough data for ML. However, an **LLM adds value right away, without first building a large labeled dataset.** The prototype's classifier was trained on only 260 hand-written examples and reaches 89% accuracy in 5-fold cross-validation (85% end-to-end intent accuracy on the 62 evaluation cases, none of which appear in the training data). The real ticket history would improve it a lot.
 
 **Criterion 5: Explainability.** Support must be consistent, traceable and compliant with internal policy. **This rules out a fully generative solution without controls.** In the prototype, every answer carries the IDs of the policy sections it used, and every decision is written to an audit log.
 
@@ -161,7 +161,7 @@ The model must reply in JSON with the answer, the IDs of the sources it used and
 ## 7. Business Case
 
 **Cost reduction: less dependence on human agents.**
-In the offline evaluation, **84% of the 62 cases were closed without a human**: 11% by rules, 11% by classifier templates, 58% by the LLM layer and the rest by guardrail replies. The offline LLM stand-in is always confident, so 84% is an optimistic upper bound. A conservative planning figure for a pilot is **50–70% automation**.
+In the offline evaluation, **85% of the 62 cases were closed without a human**: 11% by rules, 11% by classifier templates, 60% by the LLM layer and 3% by guardrail replies asking the customer to describe the problem. The offline LLM stand-in is always confident, so 85% is an optimistic upper bound. A conservative planning figure for a pilot is **50–70% automation**.
 
 Illustrative staffing effect (assumption: one agent handles about 1,000 tickets per month):
 
@@ -171,7 +171,7 @@ Illustrative staffing effect (assumption: one agent handles about 1,000 tickets 
 | 50% | 12,500 | 13 |
 | 70% | 7,500 | 8 |
 
-**LLM cost is small next to that.** Only 58% of requests reach the LLM, at about 520 input and 80 output tokens each, so the projected bill at 25,000 tickets per month is roughly **$1–2 per month on Claude Haiku 5.5** (and roughly **$50–70** even on Claude Opus 5.5). The hybrid design is what keeps this low: 42% of requests never call the model.
+**LLM cost is small next to that.** Only 60% of requests reach the LLM, at about 520 input and 80 output tokens each, so the projected bill at 25,000 tickets per month is roughly **$1–2 per month on Claude Haiku 5.5** (and roughly **$55** even on Claude Opus 5.5). The hybrid design is what keeps this low: 40% of requests never call the model.
 
 **Faster responses: instant answers for repetitive requests.**
 Automated answers take milliseconds for rules and templates and a few seconds with the LLM, compared with 9 hours today. Escalated tickets also get faster, because the human queue shrinks by the automation rate.
@@ -186,11 +186,12 @@ Extra volume mostly lands on the automated layers, whose cost per ticket is clos
 
 | Metric | Result |
 |---|---|
-| Resolved without a human | 84% |
-| Correct "answer vs. escalate" decision | 97% |
-| Intent accuracy (new phrasings) | 85% |
-| Requests that reached the LLM | 58% |
-| Projected monthly LLM cost at 25k tickets | ≈ $1.34 (Haiku 5.5) |
+| Resolved without a human | 85% |
+| Correct "answer vs. escalate" decision | 95% |
+| Intent accuracy, end to end (cases not in training data) | 85% |
+| Classifier accuracy, 5-fold cross-validation | 89% |
+| Requests that reached the LLM | 60% |
+| Projected monthly LLM cost at 25k tickets | ≈ $1.38 (Haiku 5.5) |
 
 > These numbers come from an **offline run**: a stand-in that answers from the first retrieved source replaced the real model, and token counts are estimated. Rules, classifier, guardrails, routing and costs are real. The answer quality of the LLM layer still has to be measured with `python eval/run_eval.py` and an API key, which writes `eval/results.md`.
 
@@ -202,12 +203,12 @@ Extra volume mostly lands on the automated layers, whose cost per ticket is clos
 
 | Risk | Impact | Mitigation | Where it lives in the prototype |
 |---|---|---|---|
-| Hallucinations | High | Retrieval from authorized sources only + output validation (citations must be retrieved IDs, confidence threshold) | `retrieval.py`, `llm.py::answer_with_llm` |
+| Hallucinations | High | Retrieval from authorized sources only + output validation (citations must be retrieved IDs, confidence threshold, no coupons/discounts/percentages that the cited policy does not contain) | `retrieval.py`, `llm.py::answer_with_llm` |
 | Cost growth | Medium | Thresholds and routing: rules and templates first, LLM only for semantic cases, cheapest adequate model at low effort, max 1,024 output tokens | `router.py`, `config.py` |
 | Misreading policies | High | Restricted knowledge base, policy text returned verbatim by rules and templates, the system prompt forbids inventing dates or amounts | `knowledge/`, `prompts.py` |
-| Loss of customer trust | Medium | Human escalation on any doubt; order-specific questions always go to a human | `router.py`, `llm.py::_handoff` |
-| Misuse / prompt abuse | Medium | Input filters (injection phrases, length cap), customer text marked as data in the prompt, monitoring through the audit log | `guardrails.py`, `prompts.py` |
-| Personal data exposure | Medium | E-mails, card numbers and phone numbers are masked before logging | `guardrails.py::mask_pii` |
+| Loss of customer trust | Medium | Human escalation on any doubt; messages containing an order or tracking number go to a human, because the assistant cannot see the order system | `router.py`, `llm.py::_handoff` |
+| Misuse / prompt abuse | Medium | Input filter for known injection phrasings and a length cap (a phrase list, not a complete defense), customer text escaped and marked as data in the prompt, output check that blocks promises not in policy, monitoring through the audit log | `guardrails.py`, `prompts.py`, `llm.py` |
+| Personal data exposure | Medium | E-mails, card numbers and phone numbers are masked before logging. Messages sent to the model provider are not masked yet; masking them is a pilot item | `guardrails.py::mask_pii` |
 | Model or API outage | Medium | Timeout (20 s) with retries; any failure becomes a human handoff, never an error shown to the customer | `llm.py` |
 
 ---
@@ -217,7 +218,7 @@ Extra volume mostly lands on the automated layers, whose cost per ticket is clos
 - **Using AI because of hype: avoided.** The decision follows the nature of the problem. Rules and templates handle about a fifth of the traffic without AI generation.
 - **Overengineering: avoided.** No agents, no tools, no vector database. Plain TF-IDF retrieval is enough for a knowledge base of a dozen sections.
 - **Ignoring cost: avoided.** The hybrid architecture avoids unnecessary token use, and cost is measured per request and projected monthly.
-- **Ignoring risk: avoided.** Risks are mapped explicitly, and each one has a test-covered control in code (71 automated tests).
+- **Ignoring risk: avoided.** Risks are mapped explicitly, and each one has a test-covered control in code (91 automated tests).
 
 ---
 

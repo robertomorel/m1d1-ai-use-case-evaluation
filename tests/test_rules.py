@@ -50,3 +50,12 @@ def test_rule_answer_text_comes_from_knowledge_base():
 )
 def test_rule_answers_carry_an_intent(msg, intent):
     assert match_rule(msg).intent == intent
+
+
+def test_negation_anywhere_earlier_in_the_clause_blocks_the_rule():
+    assert match_rule("I don't want to know the refund policy, I want an exchange") is None
+
+
+def test_negation_in_an_earlier_clause_does_not_block_the_rule():
+    r = match_rule("I don't know where to look. What is your return policy?")
+    assert r is not None and r.sources == ["return-policy"]

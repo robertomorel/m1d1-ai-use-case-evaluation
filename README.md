@@ -11,7 +11,7 @@ Course project: an AI use-case evaluation for e-commerce customer support, plus 
 | Path | Purpose |
 |---|---|
 | `knowledge/` | Authorized sources: FAQ, policies, operations (fictional "Example Store") |
-| `data/intents.csv` | Labeled training data for the intent classifier (252 rows, 6 intents) |
+| `data/intents.csv` | Labeled training data for the intent classifier (260 rows, 6 intents) |
 | `src/support_assistant/guardrails.py` | Empty/too-long/prompt-abuse filter, PII masking for logs |
 | `src/support_assistant/rules.py` | Layer 1: deterministic policy answers |
 | `src/support_assistant/classifier.py` | Layer 2: TF-IDF + logistic-regression intent classifier |

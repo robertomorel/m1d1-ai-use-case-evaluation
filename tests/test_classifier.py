@@ -67,3 +67,15 @@ def test_held_out_accuracy_at_least_85_percent():
 def test_predict_returns_plain_python_types(clf):
     label, conf = clf.predict("where is my order")
     assert type(label) is str and type(conf) is float
+
+
+def test_eval_cases_do_not_appear_in_training_data():
+    import json
+
+    from support_assistant.config import ROOT
+    from support_assistant.types import normalize
+
+    train = {normalize(t) for t, _ in _rows()}
+    cases = [json.loads(l)["message"] for l in (ROOT / "eval" / "cases.jsonl").read_text().splitlines()]
+    overlap = [c for c in cases if normalize(c) in train]
+    assert overlap == []

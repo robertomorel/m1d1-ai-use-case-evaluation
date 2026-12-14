@@ -17,7 +17,12 @@ from .rules import match_rule
 from .types import Intent, Response, normalize
 
 # A specific order number means a lookup in the order system, which this assistant has no access to.
-_ORDER_NUMBER_RE = re.compile(r"\border\s*(?:number|no\.?|#)?\s*#?\d{4,}")
+_ORDER_NUMBER_RE = re.compile(
+    r"\border\s*(?:number|no\.?|#)?\s*#?\d{4,}"   # "order 4821", "order #4821"
+    r"|#\s*\d{4,}"                                   # "#48213"
+    r"|\b\d{5,}\b"                                   # any 5+ digit number (order/tracking ids)
+    r"|\b[a-z]{2}\d{8,}[a-z]{0,2}\b"                 # tracking codes like BR123456789
+)
 ORDER_LOOKUP_REPLY = (
     "To give you the exact status we need to look up your order in our system. "
     "I've forwarded your message with the order number to a human agent, who will reply shortly."

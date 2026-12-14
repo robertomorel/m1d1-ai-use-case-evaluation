@@ -27,13 +27,12 @@ RULE_INTENT: dict[str, str] = {
 }
 
 _NEGATIONS = {"not", "no", "don't", "dont", "never", "isn't", "isnt", "without"}
-_NEGATION_WINDOW = 3
-_FILLERS = {"the", "a", "an", "your", "my", "this", "that", "about", "for", "on"}
 
 
 def _negated(text: str, start: int) -> bool:
-    before = [t for t in re.findall(r"[a-z']+", text[:start]) if t not in _FILLERS]
-    return any(tok in _NEGATIONS for tok in before[-_NEGATION_WINDOW:])
+    """True if a negation word appears earlier in the same clause as the matched keyword."""
+    clause = re.split(r"[.,;!?]", text[:start])[-1]
+    return any(tok in _NEGATIONS for tok in re.findall(r"[a-z']+", clause))
 
 
 def match_rule(text: str) -> Response | None:

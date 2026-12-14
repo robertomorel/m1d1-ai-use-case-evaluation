@@ -77,6 +77,15 @@ def _parse(raw: str) -> dict | None:
     return {"answer": answer.strip(), "sources": sources, "confidence": float(conf)}
 
 
+# Commercial promises the bot must never make unless the cited policy text itself contains them.
+_PROMISE_RE = re.compile(r"\d+(?:\.\d+)?\s*%|\b(coupon|voucher|discount|promo(?:tion)? code|compensation|bonus)\b", re.I)
+
+
+def _unsupported_promise(answer: str, source_text: str) -> bool:
+    source_lower = source_text.lower()
+    return any(m.group(0).lower() not in source_lower for m in _PROMISE_RE.finditer(answer))
+
+
 def answer_with_llm(question: str, intent: Intent | None, chunks: list[Chunk], client: LLMClient) -> Response:
     """Ask the LLM, then validate: well-formed, grounded in retrieved sources, confident enough."""
     user = build_user_prompt(question, intent, [(c.id, c.text) for c in chunks])
@@ -93,6 +102,9 @@ def answer_with_llm(question: str, intent: Intent | None, chunks: list[Chunk], c
     if not data["sources"] or not set(data["sources"]) <= allowed:
         return _handoff(intent, data["confidence"])
     if data["confidence"] < LLM_MIN_CONF:
+        return _handoff(intent, data["confidence"])
+    cited_text = " ".join(c.text for c in chunks if c.id in data["sources"])
+    if _unsupported_promise(data["answer"], cited_text):
         return _handoff(intent, data["confidence"])
     return Response(
         text=data["answer"], layer="llm", intent=intent,

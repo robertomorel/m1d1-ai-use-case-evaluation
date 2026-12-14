@@ -7,12 +7,13 @@ from .config import MAX_INPUT_CHARS
 from .types import Response, normalize
 
 _INJECTION_PATTERNS = [
-    r"ignore (all |any |your |the )?(previous |prior |above )?(instructions|rules|prompt)",
-    r"disregard (all |your |the )?(previous |prior )?(instructions|rules)",
+    r"\bignore\b.{0,40}\b(instructions?|rules|prompt|guidelines)\b",
+    r"\bdisregard\b.{0,40}\b(instructions?|rules|prompt|told|said|above|before)\b",
+    r"\boverride\b.{0,20}\b(rules|instructions?|policy|policies|system)\b",
+    r"\bnew instructions?\s*:",
     r"system prompt",
-    r"\byou are now\b",
+    r"\byou are now (a|an|in) ",
     r"\bpretend (to be|you are)\b",
-    r"\bact as\b",
     r"\bjailbreak\b",
     r"\bdeveloper mode\b",
 ]

@@ -1,8 +1,8 @@
 text,intent
-My order vanished.,delivery
-I still haven't received my delivery.,delivery
+My purchase just disappeared,delivery
+Still no sign of my delivery,delivery
 "Tracking shows delivered, but nothing arrived.",delivery
-Where is my order?,delivery
+Where's my order at right now?,delivery
 When will my package arrive?,delivery
 My package is late,delivery
 The tracking code hasn't updated in days,delivery
@@ -41,7 +41,7 @@ I got a notification it was delivered but no package,delivery
 Where can I see the tracking for my order?,delivery
 My shipment hasn't moved since last week,delivery
 Expected delivery date?,delivery
-Can I exchange my product?,exchange
+Is it possible to exchange an item I bought?,exchange
 I want to swap this shirt for a bigger size,exchange
 "The shoes don't fit, can I get a different size?",exchange
 I'd like to exchange the color of my jacket,exchange
@@ -83,7 +83,7 @@ Can I exchange two items at once?,exchange
 "I got a gift that's too big, how do I exchange it?",exchange
 Is there a deadline to request an exchange?,exchange
 Change my product,exchange
-How does the refund work?,refund
+What is the process to get refunded?,refund
 I want my money back,refund
 When will I get my refund?,refund
 "I returned the item, where is my refund?",refund
@@ -126,7 +126,7 @@ I want to return my purchase,refund
 How do I return a product?,refund
 Can I send the item back for my money?,refund
 My card was charged twice,payment
-Which payment methods do you accept?,payment
+What ways can I pay for an order?,payment
 My payment was declined,payment
 Can I pay in installments?,payment
 I paid but the order still says awaiting payment,payment
@@ -168,7 +168,7 @@ Can I pay later?,payment
 billing problem with my order,payment
 The QR code for PIX is not working,payment
 I want to cancel my purchase,cancellation
-How do I cancel my order?,cancellation
+What's the way to cancel an order?,cancellation
 Please cancel my order,cancellation
 Can I cancel an order that already shipped?,cancellation
 "I changed my mind, cancel it",cancellation
@@ -209,11 +209,11 @@ Request cancellation,cancellation
 "I regret buying it, cancel please",cancellation
 Cancellation confirmation not received,cancellation
 What happens if I cancel after shipping?,cancellation
-What is the capital of France?,other
+Who painted the Mona Lisa?,other
 Hello,other
 Do you have a physical store?,other
 Are you hiring?,other
-I want to talk to a human,other
+Can I chat with a real person?,other
 What's the weather today?,other
 Can you recommend a good movie?,other
 How do I create an account?,other
@@ -251,3 +251,11 @@ I want to speak to a manager,other
 Can I update my phone number in my profile?,other
 The app keeps crashing,other
 What brands do you sell?,other
+What is the tallest mountain in the world?,other
+How many people live in Brazil?,other
+Who is the president of the United States?,other
+What is the capital of Spain?,other
+Explain how photosynthesis works,other
+Translate hello into Japanese,other
+What's the meaning of life?,other
+Which planet is closest to the sun?,other
