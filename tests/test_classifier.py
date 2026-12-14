@@ -62,3 +62,8 @@ def test_held_out_accuracy_at_least_85_percent():
         model = IntentClassifier().fit([texts[i] for i in train_idx], [labels[i] for i in train_idx])
         accs.append(sum(model.predict(texts[i])[0] == labels[i] for i in test_idx) / len(test_idx))
     assert sum(accs) / len(accs) >= 0.85
+
+
+def test_predict_returns_plain_python_types(clf):
+    label, conf = clf.predict("where is my order")
+    assert type(label) is str and type(conf) is float

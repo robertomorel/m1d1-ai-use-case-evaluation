@@ -23,3 +23,6 @@ PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-opus-5-5": (4.00, 20.00),
 }
+
+# Classifier layer answers from a template only above this confidence, and only for how-to questions.
+CLASSIFIER_TEMPLATE_CONF = 0.90

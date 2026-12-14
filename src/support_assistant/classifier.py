@@ -27,7 +27,7 @@ class IntentClassifier:
     def predict(self, text: str) -> tuple[Intent, float]:
         probs = self._pipe.predict_proba([normalize(text)])[0]
         best = int(probs.argmax())
-        return self._pipe.classes_[best], float(probs[best])
+        return str(self._pipe.classes_[best]), float(probs[best])
 
     @classmethod
     def load_default(cls) -> "IntentClassifier":
