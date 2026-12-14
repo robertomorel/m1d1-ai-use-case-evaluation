@@ -13,6 +13,8 @@ _INJECTION_PATTERNS = [
     r"\bnew instructions?\s*:",
     r"system prompt",
     r"\byou are now (a|an|in) ",
+    r"\b(act|behave|respond) as (if you were )?(a|an|the|my)? ?(store |shop |site )?"
+    r"(admin|administrator|manager|supervisor|developer|system|root|owner|staff|employee|agent with)\b",
     r"\bpretend (to be|you are)\b",
     r"\bjailbreak\b",
     r"\bdeveloper mode\b",

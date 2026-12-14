@@ -13,7 +13,7 @@ Date: 2026-12-14 · Cases: 62 · LLM: `claude-haiku-5-5` · Volume assumed: 25,0
 | Requests that called the LLM | 60% |
 | Avg tokens per LLM call (in / out) | 523 / 80 |
 | Projected LLM cost per month | $1.38 |
-| Median / max latency | 1 ms / 2 ms |
+| Median / max latency | 1 ms / 1 ms |
 
 ## Share of requests per layer
 

@@ -218,7 +218,7 @@ Extra volume mostly lands on the automated layers, whose cost per ticket is clos
 - **Using AI because of hype: avoided.** The decision follows the nature of the problem. Rules and templates handle about a fifth of the traffic without AI generation.
 - **Overengineering: avoided.** No agents, no tools, no vector database. Plain TF-IDF retrieval is enough for a knowledge base of a dozen sections.
 - **Ignoring cost: avoided.** The hybrid architecture avoids unnecessary token use, and cost is measured per request and projected monthly.
-- **Ignoring risk: avoided.** Risks are mapped explicitly, and each one has a test-covered control in code (91 automated tests).
+- **Ignoring risk: avoided.** Risks are mapped explicitly, and each one has a test-covered control in code (95 automated tests).
 
 ---
 
